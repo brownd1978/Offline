@@ -416,8 +416,11 @@ namespace mu2e {
     if( _sizeLimit>0 && _currentSize>_sizeLimit ) {
       if( (_currentSize - _sizeLimit)==1 ) {
         mf::LogWarning("G4") << "Maximum number of particles reached in Mu2eG4TrackingAction: "
-                             << _currentSize << endl;
+                             << _currentSize << (_mu2elimits.stopAtSimParticleLimit() ? ", event aborted" : "") << endl;
         _overflowSimParticles = true;
+        // The event is flagged (StatusG4 10) either way. Stopping here spares the rest of it: Geant4 kills this
+        // track and its secondaries, clears the stacks and ends the event as usual (EndOfEventAction runs).
+        if (_mu2elimits.stopAtSimParticleLimit()) { G4EventManager::GetEventManager()->AbortCurrentEvent(); }
       }
       return;
     }
@@ -549,7 +552,7 @@ namespace mu2e {
       ion.floatLevelBaseIndex = dynamic_cast<const G4Ions*>(pDef)->GetFloatLevelBaseIndex();
     }
 
-    _transientMap.insert(std::make_pair(kid,SimParticle( kid,
+    auto const inserted = _transientMap.insert(std::make_pair(kid,SimParticle( kid,
                                                          perThreadObjects_->simParticleHelper->simStage(),
                                                          parentPtr,
                                                          ppdgId,
@@ -562,6 +565,8 @@ namespace mu2e {
                                                          trk->GetTrackStatus(),
                                                          creationCode,
                                                          ion)));
+    // the Geant4 track weight at the start of the track: 1 unless event biasing changed it
+    inserted.first->second.setWeight(trk->GetWeight());
 
     // If this track has a parent, tell the parent about this track.
     if ( parentPtr.isNonnull() ){

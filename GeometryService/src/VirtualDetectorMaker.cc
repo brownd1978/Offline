@@ -522,18 +522,18 @@ namespace mu2e {
       CLHEP::Hep3Vector const & dsP ( ds->position() );
       const CLHEP::Hep3Vector zeroVector(0.,0.,0.);
 
-      GeomHandle<CosmicRayShield> CRS;
-      const double z_crv_max = CRS->getSectorPosition("D").z() + (CRS->getSectorHalfLengths("D"))[2];
+      // Reference z of the STM geometry, the same value STMMaker uses. It used to be the downstream edge of CRV
+      // sector "D", which the Run 1 CRV does not have (the sector lookup then returned 0 without an error).
+      const double stmReferenceZ = c.getDouble("stm.referenceZ");
 
       // Create a reference position (most things in the STM geometry will be defined w.r.t. this position)
-      // Our reference z is the downstream edge of the CRV
-      const CLHEP::Hep3Vector mstmReferencePositionInMu2e(dsP.x(), 0.0, z_crv_max);
+      const CLHEP::Hep3Vector mstmReferencePositionInMu2e(dsP.x(), 0.0, stmReferenceZ);
       const CLHEP::Hep3Vector mstmReferencePositionInParent = mstmReferencePositionInMu2e - parentPositionInMu2e;
 
       //WARNING: This must be the same as in constructMSTM.cc for now.
       GeomHandle<Mu2eHall> hall;
       const double z_hall_inside_max = hall->getWallExtentz("dsArea",1)/CLHEP::mm;//the integer allows you to specify which side of which wall you want the z for: 1 = west side of east wall (i.e. the z of the inside surface of the east wall)
-      const double mstmMotherHalfLength = (z_hall_inside_max - z_crv_max)/2.0;
+      const double mstmMotherHalfLength = (z_hall_inside_max - stmReferenceZ)/2.0;
 
       // Create a reference position for the downstream area
       const CLHEP::Hep3Vector BeamAxisAtEastWallInMu2e(dsP.x(), 0.0, z_hall_inside_max );
@@ -631,7 +631,7 @@ namespace mu2e {
 
       if ( c.getBool("vd.STMMagDnStr.build", false) ) {//VD87 - in front of magnet before FOV collimator
         PermanentMagnet const & pSTMMagnetParams = *stmgh.getSTMMagnetPtr();
-        double z_offset = pSTMMagnetParams.zEnd()+vd->_halfLength-z_crv_max;
+        double z_offset = pSTMMagnetParams.zEnd()+vd->_halfLength-stmReferenceZ;
         TransportPipe const & pSTMTransportPipeParams = *stmgh.getSTMTransportPipePtr();
         if (pSTMTransportPipeParams.build()){
           z_offset += 2.0*pSTMTransportPipeParams.dnStrHalflength();//c.getDouble("stm.pipe.DnStrHalfLength");
@@ -689,6 +689,59 @@ namespace mu2e {
         if ( verbosityLevel > 0) {
           cout << " Constructing " << VirtualDetector::volumeName(VirtualDetectorId::STM_UpStrLarge) << endl;
           cout << "  at local=" << vd->getLocal(VirtualDetectorId::STM_UpStrLarge) << " global="<< vd->getGlobal(VirtualDetectorId::STM_UpStrLarge) <<endl;
+        }
+      }
+
+      if ( c.getBool("vd.STMDnStrPlane.build", false) ) {//VD136, hall-wide plane upstream of the cradle front
+        // offset is the distance from STMShieldingRef (the cradle front) to
+        // the VD's center, going in -z (upstream): unlike VD116,
+        // vd->_halfLength is not subtracted.
+        // xMin..xMax and yBottom..yTop are the main rectangle's edges in
+        // Mu2e coordinates; the VD is registered at its center. The
+        // solid, including the optional alcove tab, is built in
+        // constructVirtualDetectors (in HallAir); constructSTM cuts a slot
+        // for it through the downstream envelope. The alcove keys are
+        // only checked here.
+        const double VD136_offset  = c.getDouble("vd.STMDnStrPlane.offset");
+        const double VD136_xMin    = c.getDouble("vd.STMDnStrPlane.xMin");
+        const double VD136_xMax    = c.getDouble("vd.STMDnStrPlane.xMax");
+        const double VD136_yBottom = c.getDouble("vd.STMDnStrPlane.yBottom");
+        const double VD136_yTop    = c.getDouble("vd.STMDnStrPlane.yTop");
+        if ( VD136_xMin >= VD136_xMax || VD136_yBottom >= VD136_yTop ) {
+          throw cet::exception("GEOM")
+            << "VirtualDetectorMaker: vd.STMDnStrPlane needs xMin < xMax and"
+            << " yBottom < yTop; got x " << VD136_xMin << " .. " << VD136_xMax
+            << ", y " << VD136_yBottom << " .. " << VD136_yTop << ".\n";
+        }
+        if ( c.getBool("vd.STMDnStrPlane.alcove.build", true) ) {
+          // The tab runs from inside the main rectangle (x = xMax - 10 in
+          // constructVirtualDetectors) to alcove.xMax, and from yBottom
+          // to alcove.yTop.
+          const double VD136_alcoveXMax = c.getDouble("vd.STMDnStrPlane.alcove.xMax");
+          const double VD136_alcoveYTop = c.getDouble("vd.STMDnStrPlane.alcove.yTop");
+          if ( VD136_alcoveXMax <= VD136_xMax ||
+               VD136_alcoveYTop <= VD136_yBottom || VD136_alcoveYTop > VD136_yTop ) {
+            throw cet::exception("GEOM")
+              << "VirtualDetectorMaker: vd.STMDnStrPlane.alcove needs xMax > "
+              << VD136_xMax << " (the main xMax) and yBottom < yTop <= the main"
+              << " yTop (" << VD136_yBottom << " .. " << VD136_yTop << "); got"
+              << " xMax " << VD136_alcoveXMax << ", yTop " << VD136_alcoveYTop << ".\n";
+          }
+        }
+        const double zOffset = stmDnStrEnvToSSCBack // Get to back of SSC
+          - frontShieldingBackZ // Get to front of SSC
+          - VD136_offset; // center of the VD
+        CLHEP::Hep3Vector vdPositionWRTparent(0.5*(VD136_xMin + VD136_xMax) - stmDnStrEnvPositionInMu2e.x(),
+                                              0.5*(VD136_yBottom + VD136_yTop) - stmDnStrEnvPositionInMu2e.y(),
+                                              zOffset);
+        vd->addVirtualDetector(VirtualDetectorId::STM_DnStrPlane, //ID
+                               stmDnStrEnvPositionInMu2e, //reference position
+                               0x0,                  //rotation
+                               vdPositionWRTparent); //placement w.r.t. reference
+
+        if ( verbosityLevel > 0) {
+          cout << " Constructing " << VirtualDetector::volumeName(VirtualDetectorId::STM_DnStrPlane) << endl;
+          cout << "  at local=" << vd->getLocal(VirtualDetectorId::STM_DnStrPlane) << " global="<< vd->getGlobal(VirtualDetectorId::STM_DnStrPlane) <<endl;
         }
       }
 
