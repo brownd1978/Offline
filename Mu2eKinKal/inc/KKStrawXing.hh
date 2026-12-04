@@ -6,6 +6,7 @@
 #include "KinKal/Detector/ElementXing.hh"
 #include "Offline/Mu2eKinKal/inc/KKStrawHit.hh"
 #include "Offline/Mu2eKinKal/inc/StrawXingUpdater.hh"
+#include "Offline/Mu2eKinKal/inc/StrawMaterialScale.hh"
 #include "Offline/KinKalGeom/inc/KKStrawMaterial.hh"
 #include "Offline/TrackerGeom/inc/Straw.hh"
 #include "Offline/DataProducts/inc/StrawId.hh"
@@ -163,6 +164,8 @@ namespace mu2e {
         varscale_ = miconfig.varianceScale();
       else
         varscale_ = 1.0;
+      // track-level straw material scale (see StrawMaterialUpdater), if present; otherwise keep the current scale
+      this->template findMaterialScale<StrawMaterialScale>(miconfig);
     }
     // update the material xings from gas, straw wall, and wire
     smat_.findXings(ca_.tpData(),sxconfig_.nsig_,mxings_,sxconfig_.diag_);

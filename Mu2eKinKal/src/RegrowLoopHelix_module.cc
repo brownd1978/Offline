@@ -54,6 +54,7 @@
 // Mu2eKinKal
 #include "Offline/Mu2eKinKal/inc/KKFit.hh"
 #include "Offline/Mu2eKinKal/inc/KKFitSettings.hh"
+#include "Offline/Mu2eKinKal/inc/StrawMaterialUpdater.hh"
 #include "Offline/Mu2eKinKal/inc/KKTrack.hh"
 #include "Offline/Mu2eKinKal/inc/KKStrawHit.hh"
 #include "Offline/Mu2eKinKal/inc/KKStrawHitCluster.hh"
@@ -173,7 +174,7 @@ namespace mu2e {
 
   RegrowLoopHelix::RegrowLoopHelix(const Parameters& settings) : art::EDFilter(settings),
   debug_(settings().debug()),
-  config_(Mu2eKinKal::makeConfig(settings().fitSettings())),
+  config_(Mu2eKinKal::makeTrackConfig<KTRAJ>(settings().fitSettings())),
   kkfit_(settings().kkfitSettings()),
   chcol_T_(consumes<ComboHitCollection>(settings().comboHitCollection())),
   indexmap_T_(consumes<IndexMap>(settings().indexMap())),

@@ -8,6 +8,8 @@
 #include "fhiclcpp/types/Sequence.h"
 #include "fhiclcpp/types/OptionalSequence.h"
 #include "fhiclcpp/types/Tuple.h"
+#include "fhiclcpp/types/Table.h"
+#include "fhiclcpp/types/OptionalTable.h"
 #include "KinKal/Fit/Config.hh"
 #include "canvas/Utilities/InputTag.h"
 #include "KinKal/Fit/MetaIterConfig.hh"
@@ -23,6 +25,18 @@ namespace mu2e {
   namespace Mu2eKinKal{
     using fhicl::Name;
     using fhicl::Comment;
+    // track-level straw material corrections, see StrawMaterialUpdater.hh
+    struct StrawMaterialConfig {
+      fhicl::Atom<bool> enable { Name("Enable"), Comment("Scale the straw material effects according to the total straw material of the track"), true };
+      fhicl::Atom<unsigned> firstMetaIteration { Name("FirstMetaIteration"), Comment("First meta-iteration (index in MetaIterationSettings) to compute the scale; later meta-iterations also compute it, earlier ones are unscaled"), 0 };
+      fhicl::Atom<double> ionizationLocation { Name("IonizationLocation"), Comment("Total ionization energy loss WRT the total-thickness most probable value, in units of the total Landau width xi_T (0.5772+ln2 = Moyal mean)"), 0.0 };
+      fhicl::Atom<double> ionizationWidth { Name("IonizationWidth"), Comment("Total ionization energy loss sigma, in units of xi_T (1.7 = Gaussian fit to the Landau core)"), 1.7 };
+      fhicl::Atom<bool> ionization { Name("Ionization"), Comment("Scale the ionization energy loss"), true };
+      fhicl::Atom<bool> ionizationVariance { Name("IonizationVariance"), Comment("Scale the ionization energy loss variance"), true };
+      fhicl::Atom<bool> scattering { Name("Scattering"), Comment("Scale the multiple scattering variance"), true };
+      fhicl::Atom<unsigned> minActive { Name("MinActive"), Comment("Minimum number of active straw crossings to scale"), 5 };
+      fhicl::Atom<int> diag { Name("Diag"), Comment("Diagnostic print level"), 0 };
+    };
     // struct for defining the KinKal Config object and updaters
     struct KinKalConfig {
       fhicl::Atom<int> printLevel { Name("PrintLevel"), Comment("Diagnostic printout Level") };
@@ -55,6 +69,7 @@ namespace mu2e {
       PanelDiagSHUSettings paneldiagshuConfig{ Name("PanelDiagSHUSettings"), Comment(PanelDiagSHU::configDescription()) };
       using StrawXingUpdaterSettings = fhicl::Sequence<fhicl::Tuple<float,float,bool,int>>;
       StrawXingUpdaterSettings sxuConfig{ Name("StrawXingUpdaterSettings"), Comment(StrawXingUpdater::configDescription()) };
+      fhicl::OptionalTable<StrawMaterialConfig> strawMaterial { Name("StrawMaterialSettings"), Comment("Track-level straw material corrections; absent = none") };
     };
     // function to convert fhicl configuration to KinKal Config object
     KinKal::Config makeConfig(KinKalConfig const& fconfig);

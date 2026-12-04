@@ -783,6 +783,13 @@ namespace mu2e {
     auto const& fstatus = kktrk.fitStatus();
     kseed._chisq = fstatus.chisq_.chisq();
     kseed._ndof = fstatus.chisq_.nDOF();
+    // straw material scale: all straw xings share the track scale
+    if(!kktrk.strawXings().empty()){
+      auto const& mscale = kktrk.strawXings().front()->materialScale();
+      kseed._strawionscale = mscale.ionization_eloss_;
+      kseed._strawionvarscale = mscale.ionization_elossvar_;
+      kseed._strawscatvarscale = mscale.scatvar_;
+    }
     kseed._fitcon = fstatus.chisq_.probability();
     size_t igap;
     double maxgap,avggap;
