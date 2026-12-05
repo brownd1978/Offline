@@ -15,7 +15,7 @@ KinKalGeom : {
     IonizationEnergyLossMode : 1 # Moyal mean
     SolidScatteringFraction : 0.999999
     GasScatteringFraction : 0.9999999
-    ElectronBrehmsFraction : 0.03
+    ElectronBrehmsFraction : 0.025 # interim tune (2026-12) with the StrawMaterialUpdater, before hit-error tuning
   }
 }
 END_PROLOG

@@ -295,12 +295,12 @@ Mu2eKinKal : {
       [ 2.0, "CADSHU" ],
       [ 1.0, "CADSHU" ],
       [ 0.3, "CADSHU" ],
-      [ 0.0, "CADSHU:BkgANNSHU" ],
+      [ 0.0, "CADSHU:BkgANNSHU:StrawMaterialUpdater" ],
       [ 0.0, "CADSHU:DriftANNSHU" ],
       [ 0.0, "CADSHU:DriftANNSHU" ],
       [ 0.0, "CADSHU:DriftANNSHU" ],
       [ 0.0, "CADSHU:BkgANNSHU:DriftANNSHU" ],
-      [ 0.0, "CADSHU:DriftANNSHU" ]
+      [ 0.0, "CADSHU:DriftANNSHU:StrawMaterialUpdater" ]
 
     ]
     CADSHUSettings : [
@@ -344,6 +344,12 @@ Mu2eKinKal : {
       [2.5, 1.0, false, 0 ],
       [2.5, 1.0, false, 0 ],
       [2.5, 1.0, false, 0 ]
+    ]
+    StrawMaterialUpdaterSettings : [
+      # ionization location (xi_T), ionization width (xi_T), min N active straws, diag
+      # one entry per StrawMaterialUpdater in MetaIterationSettings (the first T=0 meta-iteration, and the last)
+      [ 0.62, 1.72, 5, 0 ],
+      [ 0.62, 1.72, 5, 0 ]
     ]
 
   }
