@@ -16,6 +16,7 @@
 #include "Offline/RecoDataProducts/inc/KalSegment.hh"
 #include "Offline/RecoDataProducts/inc/KalIntersection.hh"
 #include "Offline/RecoDataProducts/inc/TrkFitFlag.hh"
+#include "Offline/Mu2eKinKal/inc/StrawMaterialScale.hh"
 #include "canvas/Persistency/Common/Ptr.h"
 #include "KinKal/Trajectory/ParticleTrajectory.hh"
 #include "KinKal/Trajectory/KinematicLine.hh"
@@ -56,9 +57,7 @@ namespace mu2e {
     float chisquared() const { return _chisq; }
     int nDOF() const { return _ndof; }
     float domainTolerance() const { return _dtol; }
-    float strawIonizationScale() const { return _strawionscale; }
-    float strawIonizationVarianceScale() const { return _strawionvarscale; }
-    float strawScatterVarianceScale() const { return _strawscatvarscale; }
+    auto const& strawMaterialScale() const { return _strawmatscale; }
     unsigned nHits(bool active=true) const;
     float fitConsistency() const { return _fitcon; }
     UInt_t nTrajSegments() const { return _segments.size(); }
@@ -88,10 +87,7 @@ namespace mu2e {
     float           _maxgap = 0;
     float           _avggap = 0; // information about trajectory gaps
     float           _dtol = 0; // tolerance used when creating BField domain
-    // track-level straw material scale factors (see Mu2eKinKal/inc/StrawMaterialUpdater.hh); 1 means unscaled
-    float           _strawionscale = 1; // straw ionization energy loss scale
-    float           _strawionvarscale = 1; // straw ionization energy loss variance scale
-    float           _strawscatvarscale = 1; // straw multiple scattering variance scale
+    StrawMaterialScale _strawmatscale; // track-level straw material scale (see Mu2eKinKal/inc/StrawMaterialUpdater.hh); the default is unscaled
     //
     // contained content substructure.
     //

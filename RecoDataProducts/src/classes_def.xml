@@ -248,6 +248,8 @@
   ]]>
 </ioread>
 
+ <class name="KinKal::MaterialScale"/>
+ <class name="mu2e::StrawMaterialScale"/>
  <class name="mu2e::KalSeed"/>
  <class name="mu2e::KalSeedCollection"/>
  <class name="mu2e::KalSeedPtr"/>
