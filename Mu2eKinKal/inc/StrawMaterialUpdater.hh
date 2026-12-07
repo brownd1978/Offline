@@ -1,7 +1,7 @@
 #ifndef Mu2eKinKal_StrawMaterialUpdater_hh
 #define Mu2eKinKal_StrawMaterialUpdater_hh
 //
-//  Track-level correction of the straw material effects: a KinKal MaterialUpdater (see KinKal Fit/MaterialUpdater.hh)
+//  Track-level correction of the straw material effects: a KinKal LamellarMaterialUpdater (see KinKal Fit/LamellarMaterialUpdater.hh)
 //  using the gas, wall and wire crossings of the active straws of the track, with the straw wall material scattering
 //  fraction (KinKalGeom SolidScatteringFraction) for the total. The scale is passed as a StrawMaterialScale payload,
 //  which only the KKStrawXings read, in their first update of the meta-iteration. It is computed from the state at the
@@ -11,7 +11,7 @@
 //  configured by the corresponding StrawMaterialUpdaterSettings entry (see StrawMaterialConfig.hh and makeTrackConfig below).
 //  The scale persists in the KKStrawXings through later meta-iterations until the updater runs again.
 //
-#include "KinKal/Fit/MaterialUpdater.hh"
+#include "KinKal/Fit/LamellarMaterialUpdater.hh"
 #include "KinKal/Fit/Config.hh"
 #include "Offline/Mu2eKinKal/inc/KKStrawXing.hh"
 #include "Offline/Mu2eKinKal/inc/StrawMaterialScale.hh"
@@ -19,9 +19,9 @@
 #include "Offline/Mu2eKinKal/inc/KKFitSettings.hh"
 #include <memory>
 namespace mu2e {
-  template <class KTRAJ> class StrawMaterialUpdater : public KinKal::MaterialUpdater<KTRAJ,StrawMaterialScale> {
+  template <class KTRAJ> class StrawMaterialUpdater : public KinKal::LamellarMaterialUpdater<KTRAJ,StrawMaterialScale> {
     public:
-      using MU = KinKal::MaterialUpdater<KTRAJ,StrawMaterialScale>;
+      using MU = KinKal::LamellarMaterialUpdater<KTRAJ,StrawMaterialScale>;
       using EXING = typename MU::EXING;
       using KKSTRAWXING = KKStrawXing<KTRAJ>;
       explicit StrawMaterialUpdater(StrawMaterialConfig const& smconfig) : MU(smconfig.config_) {}

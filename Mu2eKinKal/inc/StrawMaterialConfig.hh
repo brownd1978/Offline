@@ -6,14 +6,14 @@
 //  (KinKalConfig MetaIterationSettings), taking the next StrawMaterialUpdaterSettings entry. makeTrackConfig then adds a
 //  StrawMaterialUpdater with this configuration to that meta-iteration.
 //
-#include "KinKal/Fit/MaterialUpdaterConfig.hh"
+#include "KinKal/Fit/LamellarMaterialUpdaterConfig.hh"
 #include <tuple>
 #include <string>
 namespace mu2e {
   struct StrawMaterialConfig {
     using SMUConfig = std::tuple<float,float,unsigned,int>;
     static std::string const& configDescription(); // description of the variables
-    KinKal::MaterialUpdaterConfig config_;
+    KinKal::LamellarMaterialUpdaterConfig config_;
     StrawMaterialConfig(SMUConfig const& smusetting);
     StrawMaterialConfig(){}
   };
