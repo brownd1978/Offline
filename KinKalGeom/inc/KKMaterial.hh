@@ -39,7 +39,10 @@ namespace mu2e {
         fhicl::Atom<int> elossMode { Name("IonizationEnergyLossMode"), Comment( "Ionization energy loss mode") };
         fhicl::Atom<double> solidScatter{ Name("SolidScatteringFraction"), Comment("DahlLynch Scattering model cutoff Fraction for solids") };
         fhicl::Atom<double> gasScatter{ Name("GasScatteringFraction"), Comment("DahlLynch Scattering model cutoff Fraction for gases") };
-        fhicl::Atom<double> eBrehms{ Name("ElectronBrehmsFraction"), Comment("Electron Brehmsstrahlung cutoff Fraction") };
+        // separate photon energy fraction cutoffs for the radiation energy loss mean and variance: the effective cutoff
+        // applied by track reconstruction is not a sharp cut, so it affects the moments of the photon spectrum differently
+        fhicl::Atom<double> eBrehmsMean{ Name("ElectronBrehmsMeanFraction"), Comment("Electron Brehmsstrahlung cutoff Fraction for the mean radiation energy loss") };
+        fhicl::Atom<double> eBrehmsVar{ Name("ElectronBrehmsVarFraction"), Comment("Electron Brehmsstrahlung cutoff Fraction for the radiation energy loss variance") };
       };
 
       explicit KKMaterial( Config const& config, Tracker const& tracker);

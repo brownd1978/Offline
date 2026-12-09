@@ -20,7 +20,8 @@ namespace mu2e {
       dmconf.elossmode_ = (DetMaterial::energylossmode)matconfig.elossMode();
       dmconf.scatterfrac_solid_ = matconfig.solidScatter();
       dmconf.scatterfrac_gas_ = matconfig.gasScatter();
-      dmconf.ebrehmsfrac_ = matconfig.eBrehms();
+      dmconf.ebrehmsfrac_mean_ = matconfig.eBrehmsMean();
+      dmconf.ebrehmsfrac_var_ = matconfig.eBrehmsVar();
       matdbinfo_ = std::make_unique<MatDBInfo>(*this,dmconf);
       smat_ = std::make_unique<KKStrawMaterial>(
           tracker.strawProperties(),
