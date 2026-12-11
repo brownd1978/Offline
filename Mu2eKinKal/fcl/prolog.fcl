@@ -380,7 +380,7 @@ Mu2eKinKal : {
     BCorrTolerance : 1e-4
     MinDomainTimeStep : 0.0 # (ns); 0 leaves the BField domain step unbounded
     MetaIterationSettings : [ [ 0.0, "StrawMaterialUpdater" ] ]
-    StrawMaterialUpdaterSettings : [ [ 0.62, 1.72, 5, 0 ] ]
+    StrawMaterialUpdaterSettings : [ [ 0.62, 1.88, 5, 0 ] ]
     CADSHUSettings : [ ]
     BkgANNSHUSettings : [ ]
     DriftANNSHUSettings : [ ]
