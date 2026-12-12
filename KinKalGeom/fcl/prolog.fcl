@@ -18,5 +18,6 @@ KinKalGeom : {
     # radiation energy loss photon fraction cutoffs, separately for the mean and the variance
     ElectronBrehmsMeanFraction : 0.04 # interim tune (2026-12) with the StrawMaterialUpdater, after hit-error tuning
     ElectronBrehmsVarFraction : 0.0135
+  }
 }
 END_PROLOG
